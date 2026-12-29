@@ -1,0 +1,8 @@
+#!/bin/sh
+DESKA=/dev/serial/by-id/usb-UltiMachine__ultimachine.com__RAMBo_640323738333517091C1-if00
+PIN=PE6
+DOMOV=/home/biqu
+
+case "$1" in poweroff|test) ;; *) exit 0 ;; esac
+sync
+(sleep 4; for i in 1 2 3 4 5; do echo "set_digital_out pin=$PIN value=1"; sleep 0.3; echo "set_digital_out pin=$PIN value=0"; sleep 0.3; done) | timeout 12 $DOMOV/klippy-env/bin/python $DOMOV/klipper/klippy/console.py -b 250000 $DESKA
