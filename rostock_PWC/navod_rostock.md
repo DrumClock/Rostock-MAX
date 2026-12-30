@@ -1,6 +1,6 @@
 # Rostock: bezpečné vypnutí přes M81 (RAMBo + CB1)
 
-**Co to dělá:** `M81`, menu displeje nebo tlačítko → kontrola topení a vychladnutí → odpočet 10 s → vypnutí Klipperu a Linuxu → **5 pípnutí = můžeš vypnout hlavní vypínač**.
+**Co to dělá:** `M81`, menu displeje nebo tlačítko → kontrola topení a vychladnutí → odpočet 10 s → vypnutí Klipperu a Linuxu → **3 krátká pípnutí = můžeš vypnout hlavní vypínač**.
 
 Tiskárna nemá PS_ON, proud vypínáš ručně. Do konfigurace proto `[output_pin PS_ON]` nepřidávej.
 
@@ -85,7 +85,7 @@ DOMOV=/home/biqu
 
 case "$1" in poweroff|test) ;; *) exit 0 ;; esac
 sync
-(sleep 4; for i in 1 2 3 4 5; do echo "set_digital_out pin=$PIN value=1"; sleep 0.3; echo "set_digital_out pin=$PIN value=0"; sleep 0.3; done) | timeout 12 $DOMOV/klippy-env/bin/python $DOMOV/klipper/klippy/console.py -b 250000 $DESKA
+(sleep 6; for i in 1 2 3; do echo "set_digital_out pin=$PIN value=1"; sleep 0.15; echo "set_digital_out pin=$PIN value=0"; sleep 0.15; done) | timeout 12 $DOMOV/klippy-env/bin/python $DOMOV/klipper/klippy/console.py -b 250000 $DESKA
 EOF
 sudo chmod +x /usr/lib/systemd/system-shutdown/pipni
 ```
@@ -104,7 +104,7 @@ sudo /usr/lib/systemd/system-shutdown/pipni test
 sudo systemctl start klipper
 ```
 
-Má se ozvat 5 pípnutí. Když se Mainsail potom nepřipojí, dej **Firmware Restart**.
+Má se ozvat 3 krátká pípnutí. Když se Mainsail potom nepřipojí, dej **Firmware Restart**.
 
 ---
 
@@ -117,7 +117,7 @@ M81
 ```
 
 1. Proběhne odpočet 10 s.
-2. Linux se vypne a ozve se 5 pípnutí.
+2. Linux se vypne a ozve se 3 krátká pípnutí.
 3. Vypni hlavní vypínač.
 
 Znovu ji zapneš hlavním vypínačem.
