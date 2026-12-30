@@ -1,4 +1,4 @@
-# Rostock: bezpečné vypnutí přes M81 (RAMBo + CB1)
+# Rostock: bezpečné vypnutí přes M81 (RAMBo + CB1 nebo RPi 4)
 
 **Co to dělá:** `M81`, menu displeje nebo tlačítko → kontrola topení a vychladnutí → odpočet 10 s → vypnutí Klipperu a Linuxu → **3 krátká pípnutí = můžeš vypnout hlavní vypínač**.
 
@@ -74,7 +74,7 @@ Přes SSH. Zadej heslo:
 sudo -v
 ```
 
-Vlož celý blok najednou, hodnoty jsou vyplněné:
+Vlož celý blok najednou. Hodnoty jsou vyplněné pro CB1, na Raspberry Pi 4 změň `DOMOV` (viz část „Raspberry Pi 4 místo CB1“):
 
 ```bash
 sudo tee /usr/lib/systemd/system-shutdown/pipni >/dev/null <<'EOF'
@@ -133,6 +133,43 @@ Spínací, bez aretace. Zapoj ho mezi **signál X-MIN (`PB6`)** a **GND**. Na +5
 - **Stisk během tisku:** zapne nebo vypne automatické vypnutí po `M81` na konci G-kódu.
 
 Bez tlačítka vypínáš z menu displeje („Vypnout tiskarnu“) nebo příkazem `M81`. Sekci `[gcode_button PW_DET]` ale nemaž, makra ji potřebují.
+
+---
+
+## Raspberry Pi 4 místo CB1
+
+Mění se jen složka uživatele. RAMBo, pípák, makra i tlačítko zůstávají stejné.
+
+**1.** Zjisti složku uživatele, obvykle `/home/pi`:
+
+```bash
+echo $HOME
+```
+
+**2.** V bloku z kroku 4 změň před vložením jeden řádek:
+
+```sh
+DOMOV=/home/pi
+```
+
+**3.** V `RAMBO.cfg` uprav cestu, takhle funguje na CB1 i na RPi:
+
+```ini
+[virtual_sdcard]
+path: ~/printer_data/gcodes
+```
+
+**4.** Najdi zbylé staré cesty, třeba v `moonraker.conf`, a oprav je:
+
+```bash
+grep -rn "/home/biqu" ~/printer_data/config
+```
+
+**5.** Pokud Klipper ohlásí nesouhlas verzí s MCU, nahraj do RAMBa nový firmware z RPi.
+
+**Beze změny:** `DESKA`, `PIN=PE6`, `M80_M81_power_supply.cfg` a `rostock_vypnuti.cfg`.
+
+RPi 4 potřebuje kvalitní napájení 5 V / 3 A.
 
 ---
 
